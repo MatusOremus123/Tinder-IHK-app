@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Tinder IHK",
+    "slug": "tinder-ihk-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "tinderihk",
+    "ios": {
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

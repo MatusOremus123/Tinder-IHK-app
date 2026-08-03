@@ -1,0 +1,50 @@
+# OSX
+.DS_Store
+
+# Node / Metro
+node_modules/
+npm-debug.log
+yarn-error.log
+.metro-health-check*
+metro.log
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Xcode / iOS
+ios/build/
+ios/Pods/
+ios/*.xcworkspace
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xcuserstate
+
+# Android / IntelliJ
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.iml
+*.hprof
+.idea/
+.cxx/
+
+# Bundles
+*.jsbundle
+build/
+
+# Testing / coverage
+coverage/
+
+# Env
+.env
+.env.local
+
+# Misc
+*.log
+.vscode/
