@@ -1,4 +1,5 @@
 import {useCallback, useMemo, useState} from 'react';
+import {Ionicons} from '@expo/vector-icons';
 import {
   Animated,
   Dimensions,
@@ -25,21 +26,11 @@ type Props = {
 };
 
 function RejectIcon() {
-  return (
-    <View style={styles.rejectIcon}>
-      <View style={[styles.rejectLine, styles.rejectLineForward]} />
-      <View style={[styles.rejectLine, styles.rejectLineBack]} />
-    </View>
-  );
+  return <Ionicons name="thumbs-down-outline" size={29} color={colors.text} />;
 }
 
 function SaveIcon() {
-  return (
-    <View style={styles.saveIcon}>
-      <View style={[styles.saveLine, styles.saveLineShort]} />
-      <View style={[styles.saveLine, styles.saveLineLong]} />
-    </View>
-  );
+  return <Ionicons name="bookmark-outline" size={29} color={colors.onPrimary} />;
 }
 
 export default function SwipeDeck({
@@ -300,47 +291,6 @@ const styles = StyleSheet.create({
   actionPressed: {
     transform: [{scale: 0.94}],
     opacity: 0.82,
-  },
-  rejectIcon: {
-    width: 24,
-    height: 24,
-  },
-  rejectLine: {
-    position: 'absolute',
-    top: 11,
-    left: 1,
-    width: 22,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: colors.text,
-  },
-  rejectLineForward: {
-    transform: [{rotate: '45deg'}],
-  },
-  rejectLineBack: {
-    transform: [{rotate: '-45deg'}],
-  },
-  saveIcon: {
-    width: 26,
-    height: 24,
-  },
-  saveLine: {
-    position: 'absolute',
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: colors.onPrimary,
-  },
-  saveLineShort: {
-    left: 2,
-    top: 13,
-    width: 10,
-    transform: [{rotate: '45deg'}],
-  },
-  saveLineLong: {
-    right: 0,
-    top: 10,
-    width: 19,
-    transform: [{rotate: '-45deg'}],
   },
   empty: {
     flex: 1,
