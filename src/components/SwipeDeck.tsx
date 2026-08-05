@@ -1,50 +1,59 @@
 import {useCallback, useMemo, useState} from 'react';
+import {Ionicons} from '@expo/vector-icons';
 import {
   Animated,
   Dimensions,
   PanResponder,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import type {Apprenticeship, SwipeDirection} from '../types';
-import {colors, spacing} from '../theme';
+import {colors, radius, spacing} from '../theme';
 import Card from './Card';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const SWIPE_THRESHOLD = 0.25 * SCREEN_WIDTH;
 const SWIPE_OUT_DURATION = 220;
+const CONTROL_AREA_HEIGHT = 84;
 
 type Props = {
   data: Apprenticeship[];
+  savedIds?: string[];
   onSwipe?: (item: Apprenticeship, direction: SwipeDirection) => void;
+  onOpenJob?: (item: Apprenticeship) => void;
 };
 
-/**
- * Tinder-style swipeable deck. The top card follows the drag gesture and
- * rotates; releasing past the threshold animates it off-screen and advances
- * to the next card. The deck loops endlessly — once the last card is swiped
- * it wraps back to the first. Uses only React Native core (Animated +
- * PanResponder).
- */
-export default function SwipeDeck({data, onSwipe}: Props) {
+function RejectIcon() {
+  return <Ionicons name="thumbs-down-outline" size={29} color={colors.text} />;
+}
+
+function SaveIcon() {
+  return <Ionicons name="bookmark-outline" size={29} color={colors.onPrimary} />;
+}
+
+export default function SwipeDeck({
+  data,
+  savedIds = [],
+  onSwipe,
+  onOpenJob,
+}: Props) {
   const [index, setIndex] = useState(0);
-  // Lazy state initializer keeps a single stable Animated value across renders
-  // while staying readable during render (unlike a ref, per react-hooks rules).
   const [position] = useState(() => new Animated.ValueXY());
 
   const rotate = position.x.interpolate({
     inputRange: [-SCREEN_WIDTH * 1.5, 0, SCREEN_WIDTH * 1.5],
-    outputRange: ['-30deg', '0deg', '30deg'],
+    outputRange: ['-22deg', '0deg', '22deg'],
   });
 
-  const likeOpacity = position.x.interpolate({
+  const saveOpacity = position.x.interpolate({
     inputRange: [0, SWIPE_THRESHOLD],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
 
-  const nopeOpacity = position.x.interpolate({
+  const passOpacity = position.x.interpolate({
     inputRange: [-SWIPE_THRESHOLD, 0],
     outputRange: [1, 0],
     extrapolate: 'clamp',
@@ -52,14 +61,13 @@ export default function SwipeDeck({data, onSwipe}: Props) {
 
   const nextCardScale = position.x.interpolate({
     inputRange: [-SCREEN_WIDTH, 0, SCREEN_WIDTH],
-    outputRange: [1, 0.94, 1],
+    outputRange: [1, 0.96, 1],
     extrapolate: 'clamp',
   });
 
   const advance = useCallback(() => {
     position.setValue({x: 0, y: 0});
-    // Wrap around so the deck cycles through the listings forever.
-    setIndex(prev => (prev + 1) % data.length);
+    setIndex(previous => (previous + 1) % data.length);
   }, [data.length, position]);
 
   const forceSwipe = useCallback(
@@ -89,13 +97,11 @@ export default function SwipeDeck({data, onSwipe}: Props) {
     }).start();
   }, [position]);
 
-  // Recreated only when the swipe callbacks change (i.e. when `index` advances),
-  // so the handlers always see the current card without any ref indirection.
   const panResponder = useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 4,
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 6,
         onPanResponderMove: (_, gesture) => {
           position.setValue({x: gesture.dx, y: gesture.dy});
         },
@@ -109,39 +115,38 @@ export default function SwipeDeck({data, onSwipe}: Props) {
           }
         },
       }),
-    [forceSwipe, resetPosition, position],
+    [forceSwipe, position, resetPosition],
   );
 
   if (data.length === 0) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>Keine Angebote verfügbar</Text>
-        <Text style={styles.emptyText}>
-          Schau später wieder vorbei — es kommen ständig neue
-          Ausbildungsplätze dazu.
-        </Text>
+        <Text style={styles.emptyTitle}>No jobs available</Text>
+        <Text style={styles.emptyText}>Check back soon for new opportunities.</Text>
       </View>
     );
   }
 
-  // Wraps around to the first card so a full-width stack always shows behind.
+  const activeItem = data[index];
   const nextIndex = (index + 1) % data.length;
 
   return (
     <View style={styles.deck}>
-      {/* Render the next card underneath for the stacked look. */}
-      {data.length > 1 && (
+      {data.length > 1 ? (
         <Animated.View
           style={[
             styles.cardWrapper,
             styles.behind,
+            styles.nonInteractive,
             {transform: [{scale: nextCardScale}]},
           ]}>
-          <Card item={data[nextIndex]} />
+          <Card
+            item={data[nextIndex]}
+            isSaved={savedIds.includes(data[nextIndex].id)}
+          />
         </Animated.View>
-      )}
+      ) : null}
 
-      {/* Top, draggable card. */}
       <Animated.View
         style={[
           styles.cardWrapper,
@@ -154,23 +159,59 @@ export default function SwipeDeck({data, onSwipe}: Props) {
           },
         ]}
         {...panResponder.panHandlers}>
-        <Animated.View style={[styles.badge, styles.likeBadge, {opacity: likeOpacity}]}>
-          <Text style={[styles.badgeText, {color: colors.like}]}>MATCH</Text>
+        <Animated.View
+          style={[
+            styles.swipeBadge,
+            styles.saveBadge,
+            styles.nonInteractive,
+            {opacity: saveOpacity},
+          ]}>
+          <Text style={styles.saveBadgeText}>SAVE</Text>
         </Animated.View>
-        <Animated.View style={[styles.badge, styles.nopeBadge, {opacity: nopeOpacity}]}>
-          <Text style={[styles.badgeText, {color: colors.nope}]}>NÖ</Text>
+        <Animated.View
+          style={[
+            styles.swipeBadge,
+            styles.passBadge,
+            styles.nonInteractive,
+            {opacity: passOpacity},
+          ]}>
+          <Text style={styles.passBadgeText}>PASS</Text>
         </Animated.View>
 
-        <Card item={data[index]} />
+        <Card
+          item={activeItem}
+          isSaved={savedIds.includes(activeItem.id)}
+          onPress={onOpenJob ? () => onOpenJob(activeItem) : undefined}
+        />
       </Animated.View>
+
+      <View style={styles.controls}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Reject ${activeItem.title}`}
+          onPress={() => forceSwipe('left')}
+          style={({pressed}) => [
+            styles.actionButton,
+            styles.rejectButton,
+            pressed && styles.actionPressed,
+          ]}>
+          <RejectIcon />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Save ${activeItem.title}`}
+          onPress={() => forceSwipe('right')}
+          style={({pressed}) => [
+            styles.actionButton,
+            styles.saveButton,
+            pressed && styles.actionPressed,
+          ]}>
+          <SaveIcon />
+        </Pressable>
+      </View>
     </View>
   );
 }
-
-export type SwipeDeckHandle = {
-  swipeLeft: () => void;
-  swipeRight: () => void;
-};
 
 const styles = StyleSheet.create({
   deck: {
@@ -181,35 +222,75 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: CONTROL_AREA_HEIGHT,
   },
   behind: {
-    // Slightly inset so the stacked card peeks out.
     top: spacing.sm,
   },
-  badge: {
+  nonInteractive: {
+    pointerEvents: 'none',
+  },
+  swipeBadge: {
     position: 'absolute',
-    top: spacing.xl,
+    top: spacing.lg,
     zIndex: 10,
     borderWidth: 3,
     borderRadius: 8,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
+    backgroundColor: colors.background,
   },
-  likeBadge: {
-    left: spacing.xl,
-    borderColor: colors.like,
-    transform: [{rotate: '-18deg'}],
+  saveBadge: {
+    left: spacing.lg,
+    borderColor: colors.primary,
+    transform: [{rotate: '-12deg'}],
   },
-  nopeBadge: {
-    right: spacing.xl,
-    borderColor: colors.nope,
-    transform: [{rotate: '18deg'}],
+  passBadge: {
+    right: spacing.lg,
+    borderColor: colors.danger,
+    transform: [{rotate: '12deg'}],
   },
-  badgeText: {
-    fontSize: 28,
+  saveBadgeText: {
+    color: colors.primary,
+    fontSize: 24,
     fontWeight: '900',
-    letterSpacing: 2,
+    letterSpacing: 1.5,
+  },
+  passBadgeText: {
+    color: colors.danger,
+    fontSize: 24,
+    fontWeight: '900',
+    letterSpacing: 1.5,
+  },
+  controls: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: CONTROL_AREA_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+  },
+  actionButton: {
+    width: 60,
+    height: 60,
+    borderRadius: radius.section,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  rejectButton: {
+    backgroundColor: colors.background,
+    borderColor: colors.cardBorder,
+  },
+  saveButton: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  actionPressed: {
+    transform: [{scale: 0.94}],
+    opacity: 0.82,
   },
   empty: {
     flex: 1,

@@ -1,87 +1,85 @@
 # Tinder IHK App
 
-An **Expo** (React Native) mobile app — a Tinder-style swipe deck for matching
-with **IHK apprenticeships** (Ausbildungsplätze). Swipe right to save a listing,
-left to skip.
+A phone-only Expo app for discovering apprenticeship paths through a short onboarding questionnaire, Tinder-style job swiping, detailed career profiles, and a persistent Saved Jobs portfolio.
 
-Runs in **Expo Go** with no native build required. The swipe interaction uses
-only React Native core (`Animated` + `PanResponder`).
+The prototype uses English local sample content and hardcoded match scores. It does not require an API or account.
 
-- Expo SDK 54 · React Native 0.81 · React 19 · TypeScript
+## Current flow
 
-## Run it in Expo Go
+1. Every fresh app launch starts with three onboarding questions. This intentional reset makes demos and testing repeatable.
+2. Discover presents image-led apprenticeship cards. Swipe left or press reject to pass; swipe right or press save to add the job to Saved Jobs.
+3. Tap a card to open salary progression, training, day-to-day conditions, traits, career paths, and qualifications.
+4. Saved Jobs persists locally with AsyncStorage, supports sorting by match, salary, or deadline, and can share a plain-text portfolio through the platform share sheet.
+5. The menu provides Discover, Saved Jobs, Retake Questionnaire, and Clear Saved Jobs.
 
-1. **Install [Expo Go](https://expo.dev/go)** on your phone (App Store / Play Store).
-   Make sure it supports **Expo SDK 54**.
-2. **Install dependencies** (once):
+Onboarding answers stay in memory for the current session only. Saved job IDs persist between launches.
+
+## Run on a phone
+
+1. Install [Expo Go](https://expo.dev/go) on a supported iOS or Android phone.
+2. Install dependencies:
 
    ```bash
    npm install
    ```
 
-3. **Start the dev server:**
+3. Start Expo:
 
    ```bash
    npm start
    ```
 
-4. **Open the app:**
-   - A QR code appears in the terminal. Scan it with the **Camera app (iOS)** or
-     the **Expo Go app (Android)**.
-   - Your phone and computer must be on the **same Wi-Fi network**. If that
-     doesn't work (e.g. restricted network), use a tunnel:
+4. Scan the terminal QR code with the iOS Camera app or Expo Go on Android. The phone and computer should use the same network.
 
-     ```bash
-     npx expo start --tunnel
-     ```
+If local network discovery is blocked, start a tunnel:
 
-   - Or press `a` / `i` in the terminal to launch an Android emulator / iOS
-     simulator if you have one set up.
+```bash
+npx expo start --tunnel
+```
+
+## Development commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start Expo and show the phone QR code |
+| `npm run android` | Open the Android emulator or connected device |
+| `npm run ios` | Open the iOS simulator on macOS |
+| `npm run web` | Start the browser preview used for visual QA |
+| `npm test -- --runInBand` | Run the Jest and React Native Testing Library suite |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm run lint` | Run ESLint |
 
 ## Project layout
 
-```
-index.js                 # Entry point — registerRootComponent(App)
-app.json                 # Expo app config
-metro.config.js          # Metro bundler (Expo defaults)
-babel.config.js          # babel-preset-expo
-tsconfig.json            # TypeScript config (extends expo/tsconfig.base)
+```text
 src/
-  App.tsx                # Root component (header + deck)
-  theme.ts               # Colors / spacing / radius tokens
-  types.ts               # Shared TypeScript types
+  App.tsx                         Root screen controller and saved-job state
+  theme.ts                       Shared color, spacing, and radius tokens
+  types.ts                       Apprenticeship and onboarding domain types
   data/
-    apprenticeships.ts   # Sample listing data (swap for an API)
+    apprenticeships.ts           Six complete English sample profiles
+    onboarding.ts                Three onboarding questions
+  storage/
+    savedJobsStorage.ts          Versioned AsyncStorage adapter
   components/
-    Card.tsx             # Presentational apprenticeship card
-    SwipeDeck.tsx        # Gesture + animation swipe logic
-__tests__/App.test.tsx   # Smoke test (jest-expo + RN Testing Library)
+    AppHeader.tsx                Phone header and navigation controls
+    AppMenu.tsx                  Discover, portfolio, retake, and clear menu
+    OnboardingScreen.tsx         One-question-at-a-time onboarding
+    DiscoverScreen.tsx           Discovery header and swipe deck
+    SwipeDeck.tsx                Swipe gesture, animation, and action controls
+    Card.tsx                     Image-led apprenticeship card
+    JobDetailScreen.tsx          Full scrollable job information
+    SavedJobsScreen.tsx          Sorted persistent portfolio and sharing
+    ui/
+      Buttons.tsx                Shared primary and secondary actions
+      TagList.tsx                Shared traits and career-path chips
+__tests__/                       Component, integration, data, and storage tests
 ```
 
-## Scripts
+## Prototype boundaries
 
-| Command             | What it does                                  |
-| ------------------- | --------------------------------------------- |
-| `npm start`         | Start the Expo dev server (QR code)           |
-| `npm run android`   | Open on an Android emulator/device            |
-| `npm run ios`       | Open on an iOS simulator (macOS)              |
-| `npm run web`       | Run in the browser                            |
-| `npm test`          | Run the Jest test suite                       |
-| `npm run lint`      | Lint with ESLint (eslint-config-expo)         |
-| `npm run typecheck` | Type-check with TypeScript                    |
-
-## Building a standalone app
-
-Expo Go is for development. To ship real App Store / Play Store builds (or an
-installable APK), use [EAS Build](https://docs.expo.dev/build/introduction/):
-
-```bash
-npm install -g eas-cli
-eas build --platform android   # or ios
-```
-
-## Next steps
-
-- Replace `src/data/apprenticeships.ts` with a real IHK listings API.
-- Add tappable Like / Nope / Undo buttons that drive `SwipeDeck` imperatively.
-- Persist matches (AsyncStorage) and add a matches screen + navigation.
+- English only; German localization is planned later.
+- Match percentages are hardcoded and do not yet use questionnaire answers.
+- Jobs are local sample data rather than live IHK listings.
+- Saved Jobs is device-local and has no account or cloud synchronization.
+- Portfolio sharing is plain text rather than PDF generation.

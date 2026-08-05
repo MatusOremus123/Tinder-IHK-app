@@ -7,10 +7,14 @@
     "userInterfaceStyle": "light",
     "scheme": "tinderihk",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false
     },
     "web": {
       "bundler": "metro"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ]
   }
 }

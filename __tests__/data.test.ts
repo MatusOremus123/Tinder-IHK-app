@@ -1,0 +1,28 @@
+import {APPRENTICESHIPS} from '../src/data/apprenticeships';
+import {ONBOARDING_QUESTIONS} from '../src/data/onboarding';
+
+test('ships six complete English apprenticeship profiles', () => {
+  expect(APPRENTICESHIPS).toHaveLength(6);
+
+  for (const job of APPRENTICESHIPS) {
+    expect(job.matchScore).toBeGreaterThanOrEqual(0);
+    expect(job.matchScore).toBeLessThanOrEqual(100);
+    expect(job.salaryProgression).toHaveLength(3);
+    expect(job.traits.length).toBeGreaterThanOrEqual(3);
+    expect(job.careerPaths.length).toBeGreaterThanOrEqual(3);
+    expect(job.about.length).toBeGreaterThan(80);
+    expect(job.nextStep.length).toBeGreaterThan(4);
+    expect(job.deadline).toMatch(/^2026-\d{2}-\d{2}$/);
+  }
+});
+
+test('defines the three approved onboarding questions in order', () => {
+  expect(ONBOARDING_QUESTIONS.map(question => question.id)).toEqual([
+    'dirty-work',
+    'team-size',
+    'pressure',
+  ]);
+  expect(
+    ONBOARDING_QUESTIONS.every(question => question.options.length >= 2),
+  ).toBe(true);
+});

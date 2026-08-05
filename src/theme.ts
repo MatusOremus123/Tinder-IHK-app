@@ -1,37 +1,27 @@
-/**
- * Light-blue Material palette.
- * Core brand colors requested:
- *   #E3F2FD  light blue   (app background / surfaces)
- *   #2196F3  primary blue (actions, brand accent, "match")
- *   #0D47A1  navy         (text, headings, deep accent)
- * Neutrals (white) and a single functional red are derived for contrast and
- * for the "reject" affordance, which needs to read as distinct from "match".
- */
-const brand = {
-  lightBlue: '#E3F2FD',
-  blue: '#2196F3',
-  navy: '#0D47A1',
-};
-
 export const colors = {
-  background: brand.lightBlue,
+  background: '#FFFFFF',
+  surface: '#F3F4F6',
+  surfaceStrong: '#E5E7EB',
   card: '#FFFFFF',
-  cardBorder: '#BBDEFB', // lighter tint of the primary blue
-  shadow: brand.navy,
-
-  primary: brand.blue,
-  accent: brand.navy,
+  cardBorder: '#E5E7EB',
+  primary: '#2563EB',
+  primarySoft: '#DBEAFE',
   onPrimary: '#FFFFFF',
+  text: '#111827',
+  textMuted: '#6B7280',
+  textSubtle: '#9CA3AF',
+  success: '#16794B',
+  danger: '#C2413B',
+  overlay: 'rgba(17, 24, 39, 0.42)',
+  shadow: '#111827',
 
-  like: brand.blue, // "match" — on-brand blue
-  nope: '#EF5350', // functional red for clear reject affordance
-
-  text: brand.navy,
-  textMuted: '#5B7BA6', // desaturated navy for secondary text
-
-  avatarBg: brand.lightBlue,
-  tagBg: brand.lightBlue,
-  tagText: brand.navy,
+  // Compatibility aliases for the existing deck until its dedicated rebuild.
+  accent: '#111827',
+  like: '#2563EB',
+  nope: '#C2413B',
+  avatarBg: '#F3F4F6',
+  tagBg: '#F3F4F6',
+  tagText: '#111827',
 };
 
 export const spacing = {
@@ -40,9 +30,12 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  xxl: 40,
 };
 
 export const radius = {
-  card: 24,
+  card: 16,
+  section: 12,
+  button: 14,
   pill: 999,
 };

@@ -1,19 +1,59 @@
-export type Apprenticeship = {
-  id: string;
-  /** Job / apprenticeship title, e.g. "Fachinformatiker/-in". */
-  title: string;
-  /** Training company offering the position. */
-  company: string;
-  /** City / region. */
-  location: string;
-  /** Duration of the Ausbildung in years. */
-  durationYears: number;
-  /** Short pitch shown on the card. */
-  blurb: string;
-  /** Key skills / tags. */
-  tags: string[];
-  /** Placeholder photo URL shown at the top of the card. */
-  image: string;
+export type SalaryStage = {
+  label: string;
+  amount: string;
 };
 
+export type Apprenticeship = {
+  id: string;
+  title: string;
+  category: string;
+  company: string;
+  location: string;
+  durationYears: number;
+  image: string;
+  matchScore: number;
+  salaryRange: string;
+  salaryMax: number;
+  salaryProgression: SalaryStage[];
+  /** Transitional summary consumed by the existing card until Task 4. */
+  blurb: string;
+  about: string;
+  training: {
+    duration: string;
+    school: string;
+    pay: string;
+  };
+  dayToDay: {
+    setting: string;
+    team: string;
+    physical: string;
+  };
+  /** Transitional chips consumed by the existing card until Task 4. */
+  tags: string[];
+  traits: string[];
+  careerPaths: string[];
+  longTerm: string;
+  qualifications: {
+    language: string;
+    schoolDegree: string;
+  };
+  nextStep: string;
+  deadline: string;
+};
+
+export type QuestionId = 'dirty-work' | 'team-size' | 'pressure';
+
+export type AnswerOption = {
+  id: string;
+  label: string;
+};
+
+export type OnboardingQuestion = {
+  id: QuestionId;
+  answeredCount: string;
+  prompt: string;
+  options: AnswerOption[];
+};
+
+export type OnboardingAnswers = Partial<Record<QuestionId, string>>;
 export type SwipeDirection = 'left' | 'right';
