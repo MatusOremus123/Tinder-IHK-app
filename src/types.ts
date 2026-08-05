@@ -65,3 +65,14 @@ export type OnboardingQuestion = {
 
 export type OnboardingAnswers = Partial<Record<QuestionId, string>>;
 export type SwipeDirection = 'left' | 'right';
+
+export type ProfileData = {
+  initials: string;
+  name: string;
+  location: string;
+  status: string;
+  goal: string;
+  education: string;
+  language: string;
+  preferences: string[];
+};
