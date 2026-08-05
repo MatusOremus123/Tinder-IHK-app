@@ -76,3 +76,9 @@ export type ProfileData = {
   language: string;
   preferences: string[];
 };
+
+export type ActionFeedback = {
+  id: number;
+  kind: 'saved' | 'removed';
+  message: string;
+};
