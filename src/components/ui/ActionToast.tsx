@@ -4,6 +4,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {ActionFeedback} from '../../types';
 import {colors, radius, spacing} from '../../theme';
 
+const HEADER_CLEARANCE = 64;
+
 export default function ActionToast({feedback}: {feedback: ActionFeedback}) {
   const insets = useSafeAreaInsets();
   const isSaved = feedback.kind === 'saved';
@@ -16,7 +18,7 @@ export default function ActionToast({feedback}: {feedback: ActionFeedback}) {
       accessibilityLiveRegion="polite"
       style={[
         styles.toast,
-        {bottom: Math.max(insets.bottom, spacing.md) + spacing.sm},
+        {top: insets.top + HEADER_CLEARANCE},
       ]}>
       <Ionicons
         name={isSaved ? 'checkmark-circle' : 'remove-circle-outline'}
