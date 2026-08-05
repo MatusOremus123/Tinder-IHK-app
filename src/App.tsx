@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Alert, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Alert, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {StatusBar} from 'expo-status-bar';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import AppMenu from './components/AppMenu';
@@ -285,11 +285,18 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.section,
     backgroundColor: colors.text,
-    shadowColor: colors.shadow,
-    shadowOffset: {width: 0, height: 5},
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    elevation: 8,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 5px 12px rgba(17, 24, 39, 0.18)',
+      },
+      default: {
+        shadowColor: colors.shadow,
+        shadowOffset: {width: 0, height: 5},
+        shadowOpacity: 0.18,
+        shadowRadius: 12,
+        elevation: 8,
+      },
+    }),
   },
   errorText: {
     flex: 1,

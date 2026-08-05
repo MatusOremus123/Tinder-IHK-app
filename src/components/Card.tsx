@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Image} from 'expo-image';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import type {Apprenticeship} from '../types';
 import {colors, radius, spacing} from '../theme';
 import TagList from './ui/TagList';
@@ -99,11 +99,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    shadowColor: colors.shadow,
-    shadowOffset: {width: 0, height: 8},
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 4,
+    ...Platform.select({
+      web: {
+        boxShadow: '0 8px 18px rgba(17, 24, 39, 0.08)',
+      },
+      default: {
+        shadowColor: colors.shadow,
+        shadowOffset: {width: 0, height: 8},
+        shadowOpacity: 0.08,
+        shadowRadius: 18,
+        elevation: 4,
+      },
+    }),
   },
   photo: {
     flex: 1,

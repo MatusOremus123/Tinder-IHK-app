@@ -143,10 +143,10 @@ export default function SwipeDeck({
     <View style={styles.deck}>
       {data.length > 1 ? (
         <Animated.View
-          pointerEvents="none"
           style={[
             styles.cardWrapper,
             styles.behind,
+            styles.nonInteractive,
             {transform: [{scale: nextCardScale}]},
           ]}>
           <Card
@@ -169,13 +169,21 @@ export default function SwipeDeck({
         ]}
         {...panResponder.panHandlers}>
         <Animated.View
-          pointerEvents="none"
-          style={[styles.swipeBadge, styles.saveBadge, {opacity: saveOpacity}]}>
+          style={[
+            styles.swipeBadge,
+            styles.saveBadge,
+            styles.nonInteractive,
+            {opacity: saveOpacity},
+          ]}>
           <Text style={styles.saveBadgeText}>SAVE</Text>
         </Animated.View>
         <Animated.View
-          pointerEvents="none"
-          style={[styles.swipeBadge, styles.passBadge, {opacity: passOpacity}]}>
+          style={[
+            styles.swipeBadge,
+            styles.passBadge,
+            styles.nonInteractive,
+            {opacity: passOpacity},
+          ]}>
           <Text style={styles.passBadgeText}>PASS</Text>
         </Animated.View>
 
@@ -227,6 +235,9 @@ const styles = StyleSheet.create({
   },
   behind: {
     top: spacing.sm,
+  },
+  nonInteractive: {
+    pointerEvents: 'none',
   },
   swipeBadge: {
     position: 'absolute',

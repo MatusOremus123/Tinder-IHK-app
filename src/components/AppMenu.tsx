@@ -1,4 +1,4 @@
-import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Modal, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {colors, spacing} from '../theme';
 
@@ -134,11 +134,18 @@ const styles = StyleSheet.create({
     height: '100%',
     marginLeft: 'auto',
     backgroundColor: colors.background,
-    shadowColor: colors.shadow,
-    shadowOffset: {width: -10, height: 0},
-    shadowOpacity: 0.16,
-    shadowRadius: 20,
-    elevation: 16,
+    ...Platform.select({
+      web: {
+        boxShadow: '-10px 0 20px rgba(17, 24, 39, 0.16)',
+      },
+      default: {
+        shadowColor: colors.shadow,
+        shadowOffset: {width: -10, height: 0},
+        shadowOpacity: 0.16,
+        shadowRadius: 20,
+        elevation: 16,
+      },
+    }),
   },
   drawerHeader: {
     minHeight: 72,
