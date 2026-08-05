@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Alert, Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import {StatusBar} from 'expo-status-bar';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
+import ActionToast from './components/ui/ActionToast';
 import AppMenu from './components/AppMenu';
 import DiscoverScreen from './components/DiscoverScreen';
 import JobDetailScreen from './components/JobDetailScreen';
@@ -14,6 +15,7 @@ import {PROFILE} from './data/profile';
 import {loadSavedJobIds, saveSavedJobIds} from './storage/savedJobsStorage';
 import {colors, radius, spacing} from './theme';
 import type {
+  ActionFeedback,
   Apprenticeship,
   OnboardingAnswers,
   SwipeDirection,
@@ -43,7 +45,36 @@ export default function App() {
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [menuVisible, setMenuVisible] = useState(false);
   const [storageError, setStorageError] = useState<string>();
+  const [actionFeedback, setActionFeedback] = useState<ActionFeedback>();
   const savedIdsRef = useRef<string[]>([]);
+  const feedbackSequence = useRef(0);
+
+  const showActionFeedback = useCallback(
+    (kind: ActionFeedback['kind'], job: Apprenticeship) => {
+      feedbackSequence.current += 1;
+      setActionFeedback({
+        id: feedbackSequence.current,
+        kind,
+        message: `${job.title} ${kind}`,
+      });
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!actionFeedback) {
+      return;
+    }
+
+    const feedbackId = actionFeedback.id;
+    const timer = setTimeout(() => {
+      setActionFeedback(current =>
+        current?.id === feedbackId ? undefined : current,
+      );
+    }, 2500);
+
+    return () => clearTimeout(timer);
+  }, [actionFeedback]);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +99,7 @@ export default function App() {
     };
   }, []);
 
-  const updateSavedIds = useCallback((nextIds: string[]) => {
+  const updateSavedIds = useCallback(async (nextIds: string[]) => {
     const next = sanitizeKnownIds(nextIds);
     const previous = savedIdsRef.current;
 
@@ -76,44 +107,63 @@ export default function App() {
       next.length === previous.length &&
       next.every((id, index) => id === previous[index])
     ) {
-      return;
+      return false;
     }
 
     savedIdsRef.current = next;
     setSavedIds(next);
     setStorageError(undefined);
 
-    void saveSavedJobIds(next).catch(() => {
+    try {
+      await saveSavedJobIds(next);
+      return true;
+    } catch {
       if (savedIdsRef.current === next) {
         savedIdsRef.current = previous;
         setSavedIds(previous);
+        setActionFeedback(undefined);
         setStorageError("That change couldn't be saved. Please try again.");
       }
-    });
+      return false;
+    }
   }, []);
 
   const saveJob = useCallback(
-    (job: Apprenticeship) => {
-      if (!savedIdsRef.current.includes(job.id)) {
-        updateSavedIds([...savedIdsRef.current, job.id]);
+    async (job: Apprenticeship) => {
+      if (savedIdsRef.current.includes(job.id)) {
+        return false;
       }
+      const saved = await updateSavedIds([...savedIdsRef.current, job.id]);
+      if (saved) {
+        showActionFeedback('saved', job);
+      }
+      return saved;
     },
-    [updateSavedIds],
+    [showActionFeedback, updateSavedIds],
   );
 
   const removeJob = useCallback(
-    (job: Apprenticeship) => {
-      updateSavedIds(savedIdsRef.current.filter(id => id !== job.id));
+    async (job: Apprenticeship) => {
+      if (!savedIdsRef.current.includes(job.id)) {
+        return false;
+      }
+      const removed = await updateSavedIds(
+        savedIdsRef.current.filter(id => id !== job.id),
+      );
+      if (removed) {
+        showActionFeedback('removed', job);
+      }
+      return removed;
     },
-    [updateSavedIds],
+    [showActionFeedback, updateSavedIds],
   );
 
   const toggleSaved = useCallback(
     (job: Apprenticeship) => {
       if (savedIdsRef.current.includes(job.id)) {
-        removeJob(job);
+        void removeJob(job);
       } else {
-        saveJob(job);
+        void saveJob(job);
       }
     },
     [removeJob, saveJob],
@@ -122,7 +172,7 @@ export default function App() {
   const handleSwipe = useCallback(
     (job: Apprenticeship, direction: SwipeDirection) => {
       if (direction === 'right') {
-        saveJob(job);
+        void saveJob(job);
       }
     },
     [saveJob],
@@ -153,7 +203,9 @@ export default function App() {
         {
           text: 'Clear',
           style: 'destructive',
-          onPress: () => updateSavedIds([]),
+          onPress: () => {
+            void updateSavedIds([]);
+          },
         },
       ],
     );
@@ -198,7 +250,9 @@ export default function App() {
         onOpenJob={job =>
           setScreen({name: 'details', jobId: job.id, returnTo: 'saved'})
         }
-        onRemoveJob={removeJob}
+        onRemoveJob={job => {
+          void removeJob(job);
+        }}
         onDiscover={() => setScreen({name: 'discover'})}
         onOpenMenu={() => setMenuVisible(true)}
       />
@@ -247,6 +301,10 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <View style={styles.app}>{activeScreen}</View>
+
+      {actionFeedback && !storageError ? (
+        <ActionToast feedback={actionFeedback} />
+      ) : null}
 
       {storageError ? (
         <View style={styles.errorBanner}>
