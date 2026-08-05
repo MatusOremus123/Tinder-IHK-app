@@ -41,7 +41,15 @@ export type Apprenticeship = {
   deadline: string;
 };
 
-export type QuestionId = 'dirty-work' | 'team-size' | 'pressure';
+export type QuestionId =
+  | 'dirty-work'
+  | 'team-size'
+  | 'pressure'
+  | 'work-setting'
+  | 'satisfying-work'
+  | 'screen-time'
+  | 'work-rhythm'
+  | 'work-impact';
 
 export type AnswerOption = {
   id: string;
@@ -57,3 +65,20 @@ export type OnboardingQuestion = {
 
 export type OnboardingAnswers = Partial<Record<QuestionId, string>>;
 export type SwipeDirection = 'left' | 'right';
+
+export type ProfileData = {
+  initials: string;
+  name: string;
+  location: string;
+  status: string;
+  goal: string;
+  education: string;
+  language: string;
+  preferences: string[];
+};
+
+export type ActionFeedback = {
+  id: number;
+  kind: 'saved' | 'removed';
+  message: string;
+};

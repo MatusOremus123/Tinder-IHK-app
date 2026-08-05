@@ -8,6 +8,7 @@ type Props = {
   onClose: () => void;
   onDiscover: () => void;
   onSavedJobs: () => void;
+  onProfile: () => void;
   onRetake: () => void;
   onClearSaved: () => void;
 };
@@ -65,6 +66,7 @@ export default function AppMenu({
   onClose,
   onDiscover,
   onSavedJobs,
+  onProfile,
   onRetake,
   onClearSaved,
 }: Props) {
@@ -102,6 +104,7 @@ export default function AppMenu({
               label={`Saved Jobs (${savedCount})`}
               onPress={onSavedJobs}
             />
+            <MenuItem label="Profile" onPress={onProfile} />
             <MenuItem label="Retake Questionnaire" onPress={onRetake} />
           </View>
 
