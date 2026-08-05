@@ -15,15 +15,11 @@ afterEach(() => {
 async function finishOnboardingBySkipping(
   screen: Awaited<ReturnType<typeof render>>,
 ) {
-  await fireEvent.press(
-    screen.getByRole('button', {name: 'Skip question'}),
-  );
-  await fireEvent.press(
-    screen.getByRole('button', {name: 'Skip question'}),
-  );
-  await fireEvent.press(
-    screen.getByRole('button', {name: 'Skip question'}),
-  );
+  for (let step = 0; step < 8; step += 1) {
+    await fireEvent.press(
+      screen.getByRole('button', {name: 'Skip question'}),
+    );
+  }
 }
 
 test('shows onboarding on every mount even when saved jobs exist', async () => {
@@ -93,8 +89,41 @@ test('opens job details and retakes onboarding without clearing saved jobs', asy
     screen.getByRole('button', {name: 'Retake Questionnaire'}),
   );
 
-  expect(screen.getByText('1 of 3')).toBeTruthy();
+  expect(screen.getByText('1 of 8')).toBeTruthy();
   expect(await AsyncStorage.getItem('@tinder-ihk/saved-jobs')).toBe(
     JSON.stringify({version: 1, ids: ['construction']}),
   );
+});
+
+test('shows all eight onboarding steps before opening Discover', async () => {
+  const screen = await render(<App />);
+
+  for (let step = 1; step <= 8; step += 1) {
+    expect(screen.getByText(`${step} of 8`)).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', {name: 'Skip question'}),
+    );
+  }
+
+  expect(screen.getByText('Discover your fit')).toBeTruthy();
+});
+
+test('accepts an answer on a new work-preference question', async () => {
+  const screen = await render(<App />);
+
+  for (let step = 0; step < 3; step += 1) {
+    await fireEvent.press(
+      screen.getByRole('button', {name: 'Skip question'}),
+    );
+  }
+
+  expect(
+    screen.getByText('Where would you most like to spend your workday?'),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole('radio', {name: 'Mostly outdoors.'}));
+  await fireEvent.press(screen.getByRole('button', {name: 'Continue'}));
+
+  expect(
+    screen.getByText('What kind of work sounds most satisfying?'),
+  ).toBeTruthy();
 });

@@ -41,7 +41,15 @@ export type Apprenticeship = {
   deadline: string;
 };
 
-export type QuestionId = 'dirty-work' | 'team-size' | 'pressure';
+export type QuestionId =
+  | 'dirty-work'
+  | 'team-size'
+  | 'pressure'
+  | 'work-setting'
+  | 'satisfying-work'
+  | 'screen-time'
+  | 'work-rhythm'
+  | 'work-impact';
 
 export type AnswerOption = {
   id: string;

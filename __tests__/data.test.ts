@@ -16,12 +16,20 @@ test('ships six complete English apprenticeship profiles', () => {
   }
 });
 
-test('defines the three approved onboarding questions in order', () => {
+test('defines the eight approved onboarding questions in order', () => {
   expect(ONBOARDING_QUESTIONS.map(question => question.id)).toEqual([
     'dirty-work',
     'team-size',
     'pressure',
+    'work-setting',
+    'satisfying-work',
+    'screen-time',
+    'work-rhythm',
+    'work-impact',
   ]);
+  expect(new Set(ONBOARDING_QUESTIONS.map(question => question.id)).size).toBe(
+    8,
+  );
   expect(
     ONBOARDING_QUESTIONS.every(question => question.options.length >= 2),
   ).toBe(true);
