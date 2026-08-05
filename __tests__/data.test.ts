@@ -1,8 +1,17 @@
 import {APPRENTICESHIPS} from '../src/data/apprenticeships';
 import {ONBOARDING_QUESTIONS} from '../src/data/onboarding';
 
-test('ships six complete English apprenticeship profiles', () => {
-  expect(APPRENTICESHIPS).toHaveLength(6);
+test('ships ten complete English apprenticeship profiles', () => {
+  expect(APPRENTICESHIPS).toHaveLength(10);
+  expect(new Set(APPRENTICESHIPS.map(job => job.id)).size).toBe(10);
+  expect(APPRENTICESHIPS.map(job => job.id)).toEqual(
+    expect.arrayContaining([
+      'electrician',
+      'automotive-technician',
+      'it-specialist',
+      'office-management',
+    ]),
+  );
 
   for (const job of APPRENTICESHIPS) {
     expect(job.matchScore).toBeGreaterThanOrEqual(0);
