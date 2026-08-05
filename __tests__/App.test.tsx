@@ -127,3 +127,27 @@ test('accepts an answer on a new work-preference question', async () => {
     screen.getByText('What kind of work sounds most satisfying?'),
   ).toBeTruthy();
 });
+
+test('opens Profile with hardcoded details and live counts', async () => {
+  await AsyncStorage.setItem(
+    '@tinder-ihk/saved-jobs',
+    JSON.stringify({version: 1, ids: ['construction']}),
+  );
+  const screen = await render(<App />);
+
+  await fireEvent.press(screen.getByRole('radio', {name: 'Bring it!'}));
+  await fireEvent.press(screen.getByRole('button', {name: 'Continue'}));
+  for (let step = 1; step < 8; step += 1) {
+    await fireEvent.press(
+      screen.getByRole('button', {name: 'Skip question'}),
+    );
+  }
+
+  await fireEvent.press(screen.getByRole('button', {name: 'Open menu'}));
+  await fireEvent.press(screen.getByRole('button', {name: 'Profile'}));
+
+  expect(screen.getByText('Alex Morgan')).toBeTruthy();
+  expect(screen.getByText('1 of 8')).toBeTruthy();
+  expect(screen.getByText('1')).toBeTruthy();
+  expect(screen.queryByText('Menu')).toBeNull();
+});

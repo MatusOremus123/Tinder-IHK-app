@@ -6,9 +6,11 @@ import AppMenu from './components/AppMenu';
 import DiscoverScreen from './components/DiscoverScreen';
 import JobDetailScreen from './components/JobDetailScreen';
 import OnboardingScreen from './components/OnboardingScreen';
+import ProfileScreen from './components/ProfileScreen';
 import SavedJobsScreen from './components/SavedJobsScreen';
 import {APPRENTICESHIPS} from './data/apprenticeships';
 import {ONBOARDING_QUESTIONS} from './data/onboarding';
+import {PROFILE} from './data/profile';
 import {loadSavedJobIds, saveSavedJobIds} from './storage/savedJobsStorage';
 import {colors, radius, spacing} from './theme';
 import type {
@@ -21,6 +23,7 @@ type AppScreen =
   | {name: 'onboarding'}
   | {name: 'discover'}
   | {name: 'saved'}
+  | {name: 'profile'}
   | {
       name: 'details';
       jobId: string;
@@ -161,6 +164,11 @@ export default function App() {
     return APPRENTICESHIPS.filter(job => savedSet.has(job.id));
   }, [savedIds]);
 
+  const answeredCount = useMemo(
+    () => Object.values(answers).filter(Boolean).length,
+    [answers],
+  );
+
   const selectedJob =
     screen.name === 'details'
       ? APPRENTICESHIPS.find(job => job.id === screen.jobId)
@@ -192,6 +200,16 @@ export default function App() {
         }
         onRemoveJob={removeJob}
         onDiscover={() => setScreen({name: 'discover'})}
+        onOpenMenu={() => setMenuVisible(true)}
+      />
+    );
+  } else if (screen.name === 'profile') {
+    activeScreen = (
+      <ProfileScreen
+        profile={PROFILE}
+        savedCount={savedIds.length}
+        answeredCount={answeredCount}
+        totalQuestions={ONBOARDING_QUESTIONS.length}
         onOpenMenu={() => setMenuVisible(true)}
       />
     );
@@ -258,6 +276,10 @@ export default function App() {
         }}
         onSavedJobs={() => {
           setScreen({name: 'saved'});
+          setMenuVisible(false);
+        }}
+        onProfile={() => {
+          setScreen({name: 'profile'});
           setMenuVisible(false);
         }}
         onRetake={retakeQuestionnaire}
